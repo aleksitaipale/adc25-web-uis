@@ -1,5 +1,9 @@
+import { html } from "lit";
+
 import { KnobController } from "./KnobController.js";
 import { AmplitudeDisplay } from "./AmplitudeDisplay.js";
+
+console.log(html);
 
 export function createKarplusView(parameterBindings, configuration = {}) {
     const elementName = "karplus-strong-interface";
