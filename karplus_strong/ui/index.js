@@ -1,7 +1,6 @@
 import { createKarplusView } from "./controls/view.js";
 
-export default function createPatchView (patchConnection)
-{
+export default function createPatchView (patchConnection) {
     const mainContainer = document.createElement ("div");
     
     const clearContainer = () => {
@@ -10,13 +9,11 @@ export default function createPatchView (patchConnection)
         }
     };
 
-    patchConnection.addStatusListener ((currentStatus) =>
-    {
+    patchConnection.addStatusListener ((currentStatus) => {
         clearContainer();
 
-        const createParameterBinding = (targetEndpointID) =>
-        {
-            const endpointDetails = currentStatus?.details?.inputs?.find (({ endpointID }) => endpointID === targetEndpointID);
+        const createParameterBinding = (targetEndpointID) => {
+            const endpointDetails = currentStatus?.details?.inputs?.find(({ endpointID }) => endpointID === targetEndpointID);
             
             if (!endpointDetails) return null;
 
@@ -39,29 +36,27 @@ export default function createPatchView (patchConnection)
             };
         };
 
-        const createAmplitudeBinding = (targetEndpointID) =>
-        {
-            const endpointDetails = currentStatus?.details?.outputs?.find (({ endpointID }) => endpointID === targetEndpointID);
+        const createAmplitudeBinding = (targetEndpointID) => {
+            const endpointDetails = currentStatus?.details?.outputs?.find(({ endpointID }) => endpointID === targetEndpointID);
 
             if (!endpointDetails) return null;
 
             return {
-                attachListener: (callback) =>
-                {
-                    patchConnection.addEndpointListener (endpointDetails.endpointID, callback);
-                    return () => patchConnection.removeEndpointListener (endpointDetails.endpointID, callback);
+                attachListener: (callback) => {
+                    patchConnection.addEndpointListener(endpointDetails.endpointID, callback);
+                    return () => patchConnection.removeEndpointListener(endpointDetails.endpointID, callback);
                 }
             };
         };
 
-        const karplusUI = createKarplusView ({
-            impulseLength: createParameterBinding ("impulseLength"),
-            filterFreq: createParameterBinding ("filter"),
-            feedbackAmount: createParameterBinding ("feedback"),
-            amplitude: createAmplitudeBinding ("amplitude"),
+        const karplusUI = createKarplusView({
+            impulseLength: createParameterBinding("impulseLength"),
+            filterFreq: createParameterBinding("filter"),
+            feedbackAmount: createParameterBinding("feedback"),
+            amplitude: createAmplitudeBinding("amplitude"),
         });
 
-        mainContainer.appendChild (karplusUI);
+        mainContainer.appendChild(karplusUI);
     });
 
     patchConnection.requestStatusUpdate();

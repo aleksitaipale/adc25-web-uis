@@ -5,7 +5,7 @@ export default {
   input: 'index.js',
   output: {
     file: 'dist/index.js',
-    format: 'iife',      // can be cjs, esm, or iife
+    format: 'esm',      // can be cjs, esm, or iife
   },
   plugins: [resolve(), commonjs()],
 };
