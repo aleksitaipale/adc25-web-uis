@@ -1,5 +1,5 @@
 import { html, css, LitElement } from 'lit';
-import { KnobController } from "./KnobController.js";
+import { KnobComponent } from "./KnobComponent.js";
 import { AmplitudeDisplay } from "./AmplitudeDisplay.js";
 
 export function createKarplusView(parameterBindings, configuration = {}) {
@@ -7,9 +7,9 @@ export function createKarplusView(parameterBindings, configuration = {}) {
 }
 
 class KarplusStrongInterface extends LitElement {
-    constructor(parameterBindings = {}, { enableRealTimeControl = true } = {}) {
+    constructor(parameterBindings = {}, {
+        enableRealTimeControl = true } = {}) {
         super();
-        this.knobs = new Map();
         this.amplitudeDisplay = null;
         this.activeSubscriptions = [];
         this.parameterBindings = parameterBindings;
@@ -159,101 +159,28 @@ class KarplusStrongInterface extends LitElement {
         }
     `;
 
-    // setupKnobs() {
-    //     // const knobConfigs = [
-    //     //     {
-    //     //         id: 'impulse-control',
-    //     //         containerId: 'impulse-knob-container',
-    //     //         parameterBinding: this.parameterBindings.impulseLength
-    //     //     },
-    //     //     {
-    //     //         id: 'filter-control',
-    //     //         containerId: 'filter-knob-container',
-    //     //         parameterBinding: this.parameterBindings.filterFreq
-    //     //     },
-    //     //     {
-    //     //         id: 'feedback-control',
-    //     //         containerId: 'feedback-knob-container',
-    //     //         parameterBinding: this.parameterBindings.feedbackAmount
-    //     //     }
-    //     // ];
+    handleKnobEvent(knobId, eventType, value) {
+        const binding = this.parameterBindings[knobId];
+        if (!binding) return;
 
-    //     // knobConfigs.forEach(config => {
-    //     //     if (config.parameterBinding) {
-    //     //         this.createKnob(config);
-    //     //     }
-    //     // });
-    // }
+        switch (eventType) {
+            case 'start-gesture':
+                binding.startGesture?.();
+                break;
+            case 'value-changed':
+                binding.updateValue?.(value);
+                break;
+            case 'end-gesture':
+                binding.endGesture?.();
+                break;
+        }
+    }
 
-    // createKnob(config) {
-    //     // const container = document.getElementById(config.containerId);
-    //     // if (!container) return;
-
-    //     // const paramBinding = config.parameterBinding;
-
-    //     // const knobController = new KnobController({
-    //     //     id: config.id,
-    //     //     minValue: paramBinding.minValue,
-    //     //     maxValue: paramBinding.maxValue,
-    //     //     defaultValue: paramBinding.defaultValue,
-    //     //     startGesture: paramBinding.startGesture,
-    //     //     updateValue: this.enableRealTimeControl ?
-    //     //         paramBinding.updateValue :
-    //     //         this.createStatefulUpdater(paramBinding.updateValue, (value) => knobController.updateDisplay(value)),
-    //     //     endGesture: paramBinding.endGesture,
-    //     //     enableRealTimeControl: this.enableRealTimeControl
-    //     // });
-
-    //     // // container.appendChild(knobController.getElement());
-    //     // this.knobs.set(config.id, knobController);
-
-    //     // // Set up parameter listener
-    //     // const unsubscribe = paramBinding.attachListener?.((value) => {
-    //     //     knobController.updateDisplay(value);
-    //     // });
-
-    //     // if (unsubscribe) {
-    //     //     this.activeSubscriptions.push(unsubscribe);
-    //     // }
-    // }
-
-    // createStatefulUpdater(originalUpdater, displayUpdater) {
-    //     // return (newValue) => {
-    //     //     originalUpdater?.(newValue);
-    //     //     displayUpdater?.(newValue);
-    //     // };
-    // }
-
-    // setupAmplitudeDisplay() {
-    //     console.log('setupAmplitudeDisplay');
-    //     // if (!this.parameterBindings.amplitude) return;
-
-    //     // const amplitudeCanvas = this.shadowDOM.getElementById("amplitude-canvas");
-    //     // if (!amplitudeCanvas) return;
-
-    //     // this.amplitudeDisplay = new AmplitudeDisplay({
-    //     //     canvas: amplitudeCanvas,
-    //     //     width: 420,
-    //     //     height: 210
-    //     // });
-
-    //     // Connect to amplitude data source
-    //     // this.amplitudeDisplay.connect(this.parameterBindings.amplitude);
-    // }
 
     setupCleanup() {
         this.cleanupCallback = () => {
             this.activeSubscriptions.forEach((cleanup) => cleanup?.());
             this.activeSubscriptions.length = 0;
-
-            // this.knobs.forEach((knob) => knob.destroy());
-            // this.knobs.clear();
-
-            // Clean up amplitude display
-            if (this.amplitudeDisplay) {
-                this.amplitudeDisplay.disconnect();
-                this.amplitudeDisplay = null;
-            }
         };
     }
 
@@ -265,20 +192,61 @@ class KarplusStrongInterface extends LitElement {
         return html`
             <article class='main-panel'>
                 <h1 class='title-section'>KARPLUS-STRONG</h1>
-                <section class='control-section'>
-                    <div id="impulse-knob-container" class="knob-container"></div>
-                    <div class="control-label">IMPULSE</div>
 
-                    <div id="filter-knob-container" class="knob-container"></div>
-                    <div class="control-label">FILTER</div>
+                <section class="control-section">
+                <!-- Impulse Knob -->
+                    <div class="knob-container" style="left: 23px;">
+                        <knob-component
+                            id="impulseLength"
+                            .value=${this.parameterBindings.impulseLength?.defaultValue || 0}
+                            .minValue=${this.parameterBindings.impulseLength?.minValue || 0}
+                            .maxValue=${this.parameterBindings.impulseLength?.maxValue || 1}
+                            .defaultValue=${this.parameterBindings.impulseLength?.defaultValue || 0}
+                            @start-gesture=${() => this.handleKnobEvent('impulseLength', 'start-gesture')}
+                            @value-changed=${(e) => this.handleKnobEvent('impulseLength', 'value-changed', e.detail)}
+                            @end-gesture=${() => this.handleKnobEvent('impulseLength', 'end-gesture')}
+                        ></knob-component>
+                        <h2 class="control-label">IMPULSE</h2> 
+                    </div>
 
-                    <div id="feedback-knob-container" class="knob-container"></div>
-                    <div class="control-label">FEEDBACK</div>
 
+                    <div class="knob-container" style="left: 188px;">
+                        <knob-component
+                            id="filterFreq"
+                            .value=${this.parameterBindings.filterFreq?.defaultValue || 0}
+                            .minValue=${this.parameterBindings.filterFreq?.minValue || 0}
+                            .maxValue=${this.parameterBindings.filterFreq?.maxValue || 1}
+                            .defaultValue=${this.parameterBindings.filterFreq?.defaultValue || 0}
+                            @start-gesture=${() => this.handleKnobEvent('filterFreq', 'start-gesture')}
+                            @value-changed=${(e) => this.handleKnobEvent('filterFreq', 'value-changed', e.detail)}
+                            @end-gesture=${() => this.handleKnobEvent('filterFreq', 'end-gesture')}
+                        >
+                        </knob-component>
+                        <h2 class="control-label">FILTER</h2>
+                    </div>
+
+                    <!-- Filter Knob -->          
+                    <div id="feedback-knob-container" class="knob-container" style="left: 353px;">
+                       <knob-component
+                            id="feedbackAmount"
+                            .value=${this.parameterBindings.feedbackAmount?.defaultValue || 0}
+                            .minValue=${this.parameterBindings.feedbackAmount?.minValue || 0}
+                            .maxValue=${this.parameterBindings.feedbackAmount?.maxValue || 1}
+                            .defaultValue=${this.parameterBindings.feedbackAmount?.defaultValue || 0}
+                            @start-gesture=${() => this.handleKnobEvent('feedbackAmount', 'start-gesture')}
+                            @value-changed=${(e) => this.handleKnobEvent('feedbackAmount', 'value-changed', e.detail)}
+                            @end-gesture=${() => this.handleKnobEvent('feedbackAmount', 'end-gesture')}
+                        >
+                        </knob-component>
+                        <h2 class="control-label">FEEDBACK</h2>
+                    </div>
+
+                
                     <div id="amplitude-display" class="amplitude-display">
-                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="510" height="210"></canvas>
+                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="840" height="420" style="width: 420px; height: 210px;"></canvas>
                     </div>
                 </section>
+
                 <footer>
                     <img height='20px' src='ui/public/dynamic_cast_logo.png'/>
                 </footer>
