@@ -7,8 +7,8 @@ export class AmplitudeDisplay {
         this.config = {
             canvas: config.canvas,
             canvasId: config.canvasId || 'amplitude-canvas',
-            width: config.width || 280,
-            height: config.height || 140,
+            width: config.width || 420,
+            height: config.height || 210,
             updateRate: config.updateRate || 30, // Updates per second
             gainBoost: config.gainBoost || 1.2,
             ...config
@@ -40,10 +40,9 @@ export class AmplitudeDisplay {
         this.ctx.msImageSmoothingEnabled = false;
 
         const dpr = window.devicePixelRatio || 1;
+        console.log(this.config)
         this.canvas.width = this.config.width * dpr;
         this.canvas.height = this.config.height * dpr;
-        this.canvas.style.width = this.config.width + 'px';
-        this.canvas.style.height = this.config.height + 'px';
         this.ctx.scale(dpr, dpr);
 
         this.amplitudeHistory = new Array(this.config.width).fill(0);

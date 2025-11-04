@@ -15,6 +15,8 @@ class KarplusStrongInterface extends LitElement {
         this.activeSubscriptions = [];
         this.parameterBindings = parameterBindings;
         this.enableRealTimeControl = enableRealTimeControl;
+        this.CANVAS_WIDTH = 210;
+        this.CANVAS_HEIGHT = 105;
     }
 
     static styles = css`
@@ -150,8 +152,6 @@ class KarplusStrongInterface extends LitElement {
         }
 
         .amplitude-canvas {
-            width: 100%;
-            height: 100%;
             display: block;
             border-radius: 9px;
             image-rendering: pixelated;
@@ -162,7 +162,6 @@ class KarplusStrongInterface extends LitElement {
 
 
     firstUpdated() {
-        // TODO: create new knobs here
         const knobConfigs = [
             {
                 id: 'impulse-control',
@@ -186,6 +185,8 @@ class KarplusStrongInterface extends LitElement {
                 this.createKnob(config);
             }
         });
+
+        this.setupAmplitudeDisplay();
     }
 
     createKnob(config) {
@@ -220,6 +221,22 @@ class KarplusStrongInterface extends LitElement {
         }
     }
 
+    setupAmplitudeDisplay() {
+        if (!this.parameterBindings.amplitude) return;
+
+        const amplitudeCanvas = this.renderRoot.getElementById("amplitude-canvas");
+        if (!amplitudeCanvas) return;
+
+        this.amplitudeDisplay = new AmplitudeDisplay({
+            canvas: amplitudeCanvas,
+            width: this.CANVAS_WIDTH,
+            height: this.CANVAS_HEIGHT
+        });
+
+        // Connect to amplitude data source
+        this.amplitudeDisplay.connect(this.parameterBindings.amplitude);
+    }
+
     setupCleanup() {
         this.cleanupCallback = () => {
             this.activeSubscriptions.forEach((cleanup) => cleanup?.());
@@ -248,22 +265,22 @@ class KarplusStrongInterface extends LitElement {
                 <section class="control-section">
                     <!-- Impulse Knob -->
                     <div id="impulse-knob-container" class="knob-container" style="left: 23px;">
-                        <h2 class="control-label">IMPULSE</h2> 
+                        <label for='inputRange-impulse' class="control-label">IMPULSE</label> 
                     </div>
 
                     <!-- Filter Knob -->
                     <div id="filter-knob-container" class="knob-container" style="left: 188px;">
-                        <h2 class="control-label">FILTER</h2>
+                        <label for='inputRange-filter' class="control-label">FILTER</label>
                     </div>
 
                     <!-- Feedback Knob -->          
                     <div id="feedback-knob-container" class="knob-container" style="left: 353px;">
-                        <h2 class="control-label">FEEDBACK</h2>
+                        <label for='inputRange-feedback' class="control-label">FEEDBACK</label>
                     </div>
 
                 
                     <div id="amplitude-display" class="amplitude-display">
-                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="840" height="420" style="width: 420px; height: 210px;"></canvas>
+                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="${this.CANVAS_WIDTH}" height="${this.CANVAS_HEIGHT}"></canvas>
                     </div>
                 </section>
 
