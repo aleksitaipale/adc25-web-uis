@@ -40,7 +40,6 @@ export class AmplitudeDisplay {
         this.ctx.msImageSmoothingEnabled = false;
 
         const dpr = window.devicePixelRatio || 1;
-        console.log(this.config)
         this.canvas.width = this.config.width * dpr;
         this.canvas.height = this.config.height * dpr;
         this.ctx.scale(dpr, dpr);

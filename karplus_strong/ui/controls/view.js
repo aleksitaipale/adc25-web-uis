@@ -26,41 +26,37 @@ class KarplusStrongInterface extends LitElement {
             box-sizing: border-box;
         }
 
-        .karplus-main-panel {
-            width: 570px;
-            height: 570px;
+        :host {
+            width: 100%;
+            height: 100%;
+            font-size: 16px;
+        }
+
+        .main-panel {
+            width: 100%;
+            height: 100%;
+            padding: 10px;
             background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
             border-radius: 12px;
             box-shadow: 0 12px 48px rgba(0,0,0,0.3);
-            position: relative;
-            overflow: visible;
+            text-transform: uppercase;
         }
 
         .control-section {
-            position: absolute;
-            top: 75px;
-            left: 45px;
-            right: 45px;
+           display: grid;
+           grid-template-columns: repeat(3, 1fr);
+           justify-items: center;
         }
 
-        .knob-container {
-            position: absolute;
-            top: 30px;
-            width: 105px;
-            height: 105px;
-        }
-
-        .volume-button-knob {
-            position: relative;
-            width: 105px;
-            height: 105px;
+        .button-knob {
+            display: flex;
+            flex-direction: column;
             cursor: pointer;
         }
 
-        .volume-button-knob svg {
+        .button-knob svg {
             display: block;
-            width: 100%;
-            height: 100%;
+            width: 105px;
         }
 
         .circle {
@@ -85,7 +81,7 @@ class KarplusStrongInterface extends LitElement {
             fill: hsl(var(--h), var(--s), 55%);
         }
 
-        .volume-button-knob.without-animate .slider {
+        .button-knob.without-animate .slider {
             transition: unset;
             cursor: grabbing;
         }
@@ -110,42 +106,18 @@ class KarplusStrongInterface extends LitElement {
         }
 
         .title-section {
-            position: absolute;
-            top: 23px;
-            left: 50%;
-            transform: translateX(-50%);
             color: #ffffff;
-            font-family: 'Arial', sans-serif;
-            font-size: 21px;
-            font-weight: bold;
+            font-family: 'system-ui', sans-serif;
+            font-size: 1.5rem;
             text-align: center;
         }
 
         .control-label {
-            position: absolute;
-            top: 150px;
             color: #cccccc;
-            font-family: 'Arial', sans-serif;
-            font-size: 17px;
             text-align: center;
-            width: 105px;
-        }
-
-        .brand-footer {
-            position: absolute;
-            bottom: 3px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 150px;
-            height: 30px;
-            opacity: 0.6;
         }
 
         .amplitude-display {
-            position: absolute;
-            top: 225px;
-            left: 30px;
-            right: 30px;
             width: calc(100% - 60px);
             height: 210px;
             overflow: visible;
@@ -155,8 +127,22 @@ class KarplusStrongInterface extends LitElement {
             display: block;
             border-radius: 9px;
             image-rendering: pixelated;
-            image-rendering: -moz-crisp-edges;
-            image-rendering: crisp-edges;
+        }
+
+        @supports (image-rendering: crisp-edges) {
+            .amplitude-canvas {
+                image-rendering: crisp-edges;
+            }
+        }
+
+        .input-range {
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
         }
     `;
 
@@ -260,29 +246,21 @@ class KarplusStrongInterface extends LitElement {
     render() {
         return html`
             <article class='main-panel'>
-                <h1 class='title-section'>KARPLUS-STRONG</h1>
+                <h1 class='title-section'>Karplus-Strong</h1>
 
                 <section class="control-section">
                     <!-- Impulse Knob -->
-                    <div id="impulse-knob-container" class="knob-container" style="left: 23px;">
-                        <label for='inputRange-impulse' class="control-label">IMPULSE</label> 
-                    </div>
+                    <div id="impulse-knob-container" class="knob-container"></div>
 
                     <!-- Filter Knob -->
-                    <div id="filter-knob-container" class="knob-container" style="left: 188px;">
-                        <label for='inputRange-filter' class="control-label">FILTER</label>
-                    </div>
+                    <div id="filter-knob-container" class="knob-container"></div>
 
                     <!-- Feedback Knob -->          
-                    <div id="feedback-knob-container" class="knob-container" style="left: 353px;">
-                        <label for='inputRange-feedback' class="control-label">FEEDBACK</label>
-                    </div>
-
-                
-                    <div id="amplitude-display" class="amplitude-display">
-                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="${this.CANVAS_WIDTH}" height="${this.CANVAS_HEIGHT}"></canvas>
-                    </div>
+                    <div id="feedback-knob-container" class="knob-container"></div>
                 </section>
+                <div id="amplitude-display" class="amplitude-display">
+                    <canvas id="amplitude-canvas" class="amplitude-canvas" width="${this.CANVAS_WIDTH}" height="${this.CANVAS_HEIGHT}"></canvas>
+                </div>
 
                 <footer>
                     <img height='20px' src='ui/public/dynamic_cast_logo.png'/>

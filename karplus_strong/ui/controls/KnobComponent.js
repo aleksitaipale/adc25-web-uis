@@ -38,7 +38,7 @@ export class KnobComponent {
     setupElement() {
         this.element = document.createElement('div');
         this.element.id = this.config.id;
-        this.element.className = 'volume-button-knob';
+        this.element.className = 'button-knob';
         this.element.innerHTML = this.generateKnobHTML();
 
         const suffix = this.config.id.split('-')[0];
@@ -88,7 +88,8 @@ export class KnobComponent {
                     <circle id="slider-shadow-${suffix}" class="slider" cx="300" cy="130" r="10" />
                 </g>
             </svg>
-            <input type="range" id="inputRange-${suffix}" min="-135" max="135" value="0" style="display: none;">
+            <input type="range" id="inputRange-${suffix}" min="-135" max="135" value="0" class="input-range">
+            <label for='inputRange-${suffix}' class="control-label">${suffix}</label>
         `;
     }
 
