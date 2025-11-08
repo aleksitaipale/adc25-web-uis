@@ -7,19 +7,20 @@ export function createKarplusView(parameterBindings, configuration = {}) {
 }
 
 class KarplusStrongInterface extends LitElement {
-    constructor(parameterBindings = {}, {
-        enableRealTimeControl = true } = {}) {
-            super();
-            this.knobs = new Map();
-            this.amplitudeDisplay = null;
-            this.activeSubscriptions = [];
-            this.parameterBindings = parameterBindings;
-            this.enableRealTimeControl = enableRealTimeControl;
-            this.CANVAS_WIDTH = 210;
-            this.CANVAS_HEIGHT = 105;
-        }
+    CANVAS_WIDTH = 210;
+    CANVAS_HEIGHT = 105;
 
-        static styles = css`
+    constructor(parameterBindings = {}, { enableRealTimeControl = true } = {}) {
+        super();
+        this.parameterBindings = parameterBindings;
+        this.enableRealTimeControl = enableRealTimeControl;
+
+        this.knobs = new Map();
+        this.amplitudeDisplay = null;
+        this.activeSubscriptions = [];
+    }
+
+    static styles = css`
             * {
                 user-select: none;
                 -webkit-user-select: none;
@@ -162,105 +163,96 @@ class KarplusStrongInterface extends LitElement {
             }
         `;
 
-
-        firstUpdated() {
-            const knobConfigs = [
-                {
-                    id: 'impulse-control',
-                    containerId: 'impulse-knob-container',
-                    parameterBinding: this.parameterBindings.impulseLength
-                },
-                {
-                    id: 'filter-control',
-                    containerId: 'filter-knob-container',
-                    parameterBinding: this.parameterBindings.filterFreq
-                },
-                {
-                    id: 'feedback-control',
-                    containerId: 'feedback-knob-container',
-                    parameterBinding: this.parameterBindings.feedbackAmount
-                }
-            ];
-
-            knobConfigs.forEach(config => {
-                if (config.parameterBinding) {
-                    this.createKnob(config);
-                }
-            });
-
-            this.setupAmplitudeDisplay();
-        }
-
-        createKnob(config) {
-            const container = this.renderRoot.getElementById(config.containerId);
-            if (!container) return;
-
-            const paramBinding = config.parameterBinding;
-            
-            const knobController = new KnobComponent({
-                id: config.id,
-                minValue: paramBinding.minValue,
-                maxValue: paramBinding.maxValue,
-                defaultValue: paramBinding.defaultValue,
-                startGesture: paramBinding.startGesture,
-                updateValue: this.enableRealTimeControl ? 
-                    paramBinding.updateValue : 
-                    this.createStatefulUpdater(paramBinding.updateValue, (value) => knobController.updateDisplay(value)),
-                endGesture: paramBinding.endGesture,
-                enableRealTimeControl: this.enableRealTimeControl
-            });
-
-            container.appendChild(knobController.getElement());
-            this.knobs.set(config.id, knobController);
-
-            // Set up parameter listener
-            const unsubscribe = paramBinding.attachListener?.((value) => {
-                knobController.updateDisplay(value);
-            });
-
-            if (unsubscribe) {
-                this.activeSubscriptions.push(unsubscribe);
+    firstUpdated() {
+        const knobConfigs = [
+            {
+                id: 'impulse-control',
+                containerId: 'impulse-knob-container',
+                parameterBinding: this.parameterBindings.impulseLength
+            },
+            {
+                id: 'filter-control',
+                containerId: 'filter-knob-container',
+                parameterBinding: this.parameterBindings.filterFreq
+            },
+            {
+                id: 'feedback-control',
+                containerId: 'feedback-knob-container',
+                parameterBinding: this.parameterBindings.feedbackAmount
             }
+        ];
+
+        knobConfigs.forEach(config => {
+            if (config.parameterBinding) {
+                this.createKnob(config);
+            }
+        });
+
+        this.setupAmplitudeDisplay();
+    }
+
+    createKnob(config) {
+        const container = this.renderRoot.getElementById(config.containerId);
+        if (!container) return;
+
+        const paramBinding = config.parameterBinding;
+
+        const knobController = new KnobComponent({
+            id: config.id,
+            minValue: paramBinding.minValue,
+            maxValue: paramBinding.maxValue,
+            defaultValue: paramBinding.defaultValue,
+            startGesture: paramBinding.startGesture,
+            updateValue: this.enableRealTimeControl ?
+                paramBinding.updateValue :
+                this.createStatefulUpdater(paramBinding.updateValue, (value) => knobController.updateDisplay(value)),
+            endGesture: paramBinding.endGesture,
+            enableRealTimeControl: this.enableRealTimeControl
+        });
+
+        container.appendChild(knobController.getElement());
+        this.knobs.set(config.id, knobController);
+
+        // Set up parameter listener
+        const unsubscribe = paramBinding.attachListener?.((value) => {
+            knobController.updateDisplay(value);
+        });
+
+        if (unsubscribe) {
+            this.activeSubscriptions.push(unsubscribe);
         }
+    }
 
-        setupAmplitudeDisplay() {
-            if (!this.parameterBindings.amplitude) return;
+    setupAmplitudeDisplay() {
+        if (!this.parameterBindings.amplitude) return;
 
-            const amplitudeCanvas = this.renderRoot.getElementById("amplitude-canvas");
-            if (!amplitudeCanvas) return;
+        const amplitudeCanvas = this.renderRoot.getElementById("amplitude-canvas");
+        if (!amplitudeCanvas) return;
 
-            this.amplitudeDisplay = new AmplitudeDisplay({
-                canvas: amplitudeCanvas,
-                width: this.CANVAS_WIDTH,
-                height: this.CANVAS_HEIGHT
-            });
+        this.amplitudeDisplay = new AmplitudeDisplay({
+            canvas: amplitudeCanvas,
+            width: this.CANVAS_WIDTH,
+            height: this.CANVAS_HEIGHT
+        });
 
-            // Connect to amplitude data source
-            this.amplitudeDisplay.connect(this.parameterBindings.amplitude);
-        }
+        // Connect to amplitude data source
+        this.amplitudeDisplay.connect(this.parameterBindings.amplitude);
+    }
 
-        setupCleanup() {
-            this.cleanupCallback = () => {
-                this.activeSubscriptions.forEach((cleanup) => cleanup?.());
-                this.activeSubscriptions.length = 0;
+    disconnectedCallback() {
+        this.activeSubscriptions.forEach((cleanup) => cleanup?.());
+        this.activeSubscriptions = [];
 
-                this.knobs.forEach((knob) => knob.destroy());
-                this.knobs.clear();
-                
-                // Clean up amplitude display
-                if (this.amplitudeDisplay) {
-                    this.amplitudeDisplay.disconnect();
-                    this.amplitudeDisplay = null;
-                }
-            };
-        }
+        this.knobs.forEach((knob) => knob.destroy());
+        this.knobs.clear();
 
-        disconnectedCallback() {
-            this.cleanupCallback?.();
-        }
+        // Clean up amplitude display
+        this.amplitudeDisplay?.disconnect();
+        this.amplitudeDisplay = null;
+    }
 
-        render() {
-            return html`
+    render() {
+        return html`
                 <article class='main-panel'>
                     <h1 class='title-section'>Karplus-Strong</h1>
 
@@ -283,7 +275,7 @@ class KarplusStrongInterface extends LitElement {
                     </footer>
                 </article>
             `;
-        }
+    }
 }
 
 customElements.define('karplus-strong-interface', KarplusStrongInterface);
