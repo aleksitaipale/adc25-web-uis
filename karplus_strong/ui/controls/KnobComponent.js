@@ -13,7 +13,6 @@ export class KnobComponent {
             updateValue: config.updateValue ?? (() => {}),
             endGesture: config.endGesture ?? (() => {}),
             enableRealTimeControl: config.enableRealTimeControl ?? true,
-            ...config
         };
 
         this.element = null;

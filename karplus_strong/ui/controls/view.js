@@ -162,30 +162,27 @@ class KarplusStrongInterface extends LitElement {
             }
         `;
 
-
         firstUpdated() {
             const knobConfigs = [
                 {
                     id: 'impulse-control',
                     containerId: 'impulse-knob-container',
-                    parameterBinding: this.parameterBindings.impulseLength
+                    parameterBinding: this.parameterBindings?.impulseLength
                 },
                 {
                     id: 'filter-control',
                     containerId: 'filter-knob-container',
-                    parameterBinding: this.parameterBindings.filterFreq
+                    parameterBinding: this.parameterBindings?.filterFreq
                 },
                 {
                     id: 'feedback-control',
                     containerId: 'feedback-knob-container',
-                    parameterBinding: this.parameterBindings.feedbackAmount
+                    parameterBinding: this.parameterBindings?.feedbackAmount
                 }
             ];
 
             knobConfigs.forEach(config => {
-                if (config.parameterBinding) {
-                    this.createKnob(config);
-                }
+                this.createKnob(config);
             });
 
             this.setupAmplitudeDisplay();
@@ -199,14 +196,16 @@ class KarplusStrongInterface extends LitElement {
             
             const knobController = new KnobComponent({
                 id: config.id,
-                minValue: paramBinding.minValue,
-                maxValue: paramBinding.maxValue,
-                defaultValue: paramBinding.defaultValue,
-                startGesture: paramBinding.startGesture,
-                updateValue: this.enableRealTimeControl ? 
-                    paramBinding.updateValue : 
-                    this.createStatefulUpdater(paramBinding.updateValue, (value) => knobController.updateDisplay(value)),
-                endGesture: paramBinding.endGesture,
+                minValue: paramBinding?.minValue,
+                maxValue: paramBinding?.maxValue,
+                defaultValue: paramBinding?.defaultValue,
+                startGesture: paramBinding?.startGesture,
+                updateValue: paramBinding
+                                ? this.enableRealTimeControl
+                                    ? paramBinding.updateValue
+                                    : this.createStatefulUpdater(paramBinding.updateValue, (value) => knobController.updateDisplay(value))
+                                : (() => {}),
+                endGesture: paramBinding?.endGesture,
                 enableRealTimeControl: this.enableRealTimeControl
             });
 
@@ -214,7 +213,7 @@ class KarplusStrongInterface extends LitElement {
             this.knobs.set(config.id, knobController);
 
             // Set up parameter listener
-            const unsubscribe = paramBinding.attachListener?.((value) => {
+            const unsubscribe = paramBinding?.attachListener?.((value) => {
                 knobController.updateDisplay(value);
             });
 
@@ -224,7 +223,7 @@ class KarplusStrongInterface extends LitElement {
         }
 
         setupAmplitudeDisplay() {
-            if (!this.parameterBindings.amplitude) return;
+            if (!this.parameterBindings?.amplitude) return;
 
             const amplitudeCanvas = this.renderRoot.getElementById("amplitude-canvas");
             if (!amplitudeCanvas) return;
