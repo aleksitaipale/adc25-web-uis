@@ -21,147 +21,147 @@ class KarplusStrongInterface extends LitElement {
     }
 
     static styles = css`
-            * {
-                user-select: none;
-                -webkit-user-select: none;
-                box-sizing: border-box;
-            }
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+            box-sizing: border-box;
+        }
 
-            :host {
-                width: 100%;
-                height: 100%;
-                font-family: 'system-ui', sans-serif !important;
-                font-size: 16px !important;
-                color-scheme: light dark;
-            }
+        :host {
+            width: 100%;
+            height: 100%;
+            font-family: 'system-ui', sans-serif !important;
+            font-size: 16px !important;
+            color-scheme: light dark;
+        }
 
-            .main-panel {
-                --gradient: linear-gradient(
-                    145deg,
-                    light-dark(#dfecee, #2a2a2a),
-                    light-dark(#84cce9, #1a1a1a)
-                );
-                display: flex;
-                flex-direction: column;
-                justify-content: space-evenly;
-                width: 100%;
-                height: 100%;
-                padding: 0.75rem;
-                background: var(--gradient);
-                border-radius: 12px;
-                box-shadow: 0 12px 48px rgba(0,0,0,0.3);
-                text-transform: uppercase;
-            }
+        .main-panel {
+            --gradient: linear-gradient(
+                145deg,
+                light-dark(#dfecee, #2a2a2a),
+                light-dark(#84cce9, #1a1a1a)
+            );
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            width: 100%;
+            height: 100%;
+            padding: 0.75rem;
+            background: var(--gradient);
+            border-radius: 12px;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
 
-            .control-section {
-                width: 100%;
-                display: flex;
-                justify-content: space-evenly;
-            }
+        .control-section {
+            width: 100%;
+            display: flex;
+            justify-content: space-evenly;
+        }
 
-            .title-section {
-                margin: 0;
-                color: light-dark(#000, #fff);
-                font-size: 1.5rem;
-                text-align: center;
-            }
+        .title-section {
+            margin: 0;
+            color: light-dark(#000, #fff);
+            font-size: 1.5rem;
+            text-align: center;
+        }
 
-            .control-label {
-                color: light-dark(#4b4747,#cccccc);
-                text-align: center;
-                font-size: 0.75rem;
-            }
+        .control-label {
+            color: light-dark(#4b4747,#cccccc);
+            text-align: center;
+            font-size: 0.75rem;
+        }
 
-            .footer {
-                text-align: center;
-            }
+        .footer {
+            text-align: center;
+        }
 
-            /* write code above this line */
+        /* write code above this line */
 
-            .button-knob {
-                display: flex;
-                flex-direction: column;
-                cursor: pointer;
-            }
+        .button-knob {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
 
-            .button-knob svg {
-                display: block;
-                width: 105px;
-            }
+        .button-knob svg {
+            display: block;
+            width: 105px;
+        }
 
-            .circle {
-                fill: #1a1a1a;
-                stroke: #080516;
-                stroke-width: 15px;
-            }
+        .circle {
+            fill: #1a1a1a;
+            stroke: #080516;
+            stroke-width: 15px;
+        }
 
-            .slider-wrap {
-                filter: url(#inset-shadow-impulse);
-            }
+        .slider-wrap {
+            filter: url(#inset-shadow-impulse);
+        }
 
-            .slider {
-                --deg: 0deg;
-                --h: 270;
-                --s: 60%;
-                transform-origin: 50% 50%;
-                transform: rotate(var(--deg));
-                fill: rgba(255, 255, 255, 0.5);
-                cursor: grab;
-                transition: all 0.1s ease-in-out;
-                fill: hsl(var(--h), var(--s), 55%);
-            }
+        .slider {
+            --deg: 0deg;
+            --h: 270;
+            --s: 60%;
+            transform-origin: 50% 50%;
+            transform: rotate(var(--deg));
+            fill: rgba(255, 255, 255, 0.5);
+            cursor: grab;
+            transition: all 0.1s ease-in-out;
+            fill: hsl(var(--h), var(--s), 55%);
+        }
 
-            .button-knob.without-animate .slider {
-                transition: unset;
-                cursor: grabbing;
-            }
+        .button-knob.without-animate .slider {
+            transition: unset;
+            cursor: grabbing;
+        }
 
-            .gradate line {
-                --deg: 0deg;
-                --h: 135;
-                --s: 10%;
-                --a: 0.2;
-                stroke-linecap: round;
-                stroke-width: 15px;
-                stroke: hsl(var(--h), var(--s), 55%, var(--a));
-                transform: rotate(var(--deg));
-                transform-origin: 50% 50%;
-            }
+        .gradate line {
+            --deg: 0deg;
+            --h: 135;
+            --s: 10%;
+            --a: 0.2;
+            stroke-linecap: round;
+            stroke-width: 15px;
+            stroke: hsl(var(--h), var(--s), 55%, var(--a));
+            transform: rotate(var(--deg));
+            transform-origin: 50% 50%;
+        }
 
-            .gradate line:hover,
-            .gradate line.active {
-                --a: 1;
-                --s: 60%;
-                filter: url(#shadow-impulse);
-            }
+        .gradate line:hover,
+        .gradate line.active {
+            --a: 1;
+            --s: 60%;
+            filter: url(#shadow-impulse);
+        }
 
-            .amplitude-display {
-                height: 210px;
-                overflow: visible;
-                text-align: center;
-            }
+        .amplitude-display {
+            height: 210px;
+            overflow: visible;
+            text-align: center;
+        }
 
+        .amplitude-canvas {
+            border-radius: 9px;
+            image-rendering: pixelated;
+        }
+
+        @supports (image-rendering: crisp-edges) {
             .amplitude-canvas {
-                border-radius: 9px;
-                image-rendering: pixelated;
+                image-rendering: crisp-edges;
             }
+        }
 
-            @supports (image-rendering: crisp-edges) {
-                .amplitude-canvas {
-                    image-rendering: crisp-edges;
-                }
-            }
-
-            .input-range {
-                clip: rect(0 0 0 0);
-                clip-path: inset(50%);
-                height: 1px;
-                overflow: hidden;
-                position: absolute;
-                white-space: nowrap;
-                width: 1px;
-            }
-        `;
+        .input-range {
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
+        }
+    `;
 
     firstUpdated() {
         const knobConfigs = [
