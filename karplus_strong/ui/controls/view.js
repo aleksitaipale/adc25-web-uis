@@ -74,7 +74,7 @@ class KarplusStrongInterface extends LitElement {
 
         .footer {
             text-align: center;
-            padding-top: 45px;
+            margin-top: 2.8rem;
         }
 
         .footer-logo {
