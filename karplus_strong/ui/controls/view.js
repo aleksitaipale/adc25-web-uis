@@ -77,17 +77,6 @@ class KarplusStrongInterface extends LitElement {
             margin-top: 2.8rem;
         }
 
-        .footer-logo {
-            height: 70px;
-            filter: light-dark(none, invert(1));
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .footer-logo {
-            content: url('ui/public/dynamic_cast_logo_dark.png');
-            }
-        }
-
         /* write code above this line */
 
         .button-knob {
@@ -283,7 +272,11 @@ class KarplusStrongInterface extends LitElement {
                     </section>
 
                     <footer class="footer">
-                        <img src="ui/public/dynamic_cast_logo_light.png" class="footer-logo" alt="dynamic cast logo" />
+                        <picture>
+                            <source srcset="ui/public/dynamic_cast_logo_light.png" media="(prefers-color-scheme: light)" />
+                            <source srcset="ui/public/dynamic_cast_logo_dark.png" media="(prefers-color-scheme: dark)" />
+                            <img height="70" src="ui/public/dynamic_cast_logo_dark.png" alt="dynamic cast logo" />
+                        </picture>
                     </footer>
                 </article>
             `;
