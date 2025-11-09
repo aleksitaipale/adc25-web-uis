@@ -11,7 +11,7 @@
     "source":           "main.cmajor",
 
     "view": {
-        "src": "ui/index.js",
+        "src": "ui/dist/index.js",
         "width": 580,
         "height": 580,
         "resizable": false

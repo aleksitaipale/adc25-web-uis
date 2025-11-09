@@ -1,212 +1,169 @@
-import { KnobController } from "./KnobController.js";
+import { html, css, LitElement } from 'lit';
+import { KnobComponent } from './KnobComponent.js'
 import { AmplitudeDisplay } from "./AmplitudeDisplay.js";
 
 export function createKarplusView(parameterBindings, configuration = {}) {
-    const elementName = "karplus-strong-interface";
-
-    if (!customElements.get(elementName))
-        customElements.define(elementName, KarplusStrongInterface);
-
     return new KarplusStrongInterface(parameterBindings, configuration);
 }
 
-class KarplusStrongInterface extends HTMLElement {
+class KarplusStrongInterface extends LitElement {
+    CANVAS_WIDTH = 210;
+    CANVAS_HEIGHT = 105;
+
     constructor(parameterBindings = {}, { enableRealTimeControl = true } = {}) {
         super();
-
-        this.shadowDOM = this.attachShadow({ mode: "closed" });
-        this.knobs = new Map();
-        this.amplitudeDisplay = null;
-        this.activeSubscriptions = [];
         this.parameterBindings = parameterBindings;
         this.enableRealTimeControl = enableRealTimeControl;
 
-        this.initializationCallback = () => {
-            this.shadowDOM.innerHTML = this.generateInterfaceHTML();
-            this.setupKnobs();
-            this.setupAmplitudeDisplay();
-            this.setupCleanup();
-        };
+        this.knobs = new Map();
+        this.amplitudeDisplay = null;
+        this.activeSubscriptions = [];
     }
 
-    generateInterfaceHTML() {
-        const dynamicCastBrandingSVG = `data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40'%3e%3ctext x='50' y='25' font-family='Arial' font-size='18' font-weight='bold' text-anchor='middle' fill='white'%3eDYNAMIC CAST%3c/text%3e%3c/svg%3e`;
-        
-        return `
-            ${this.generateCSS()}
-            <div class="karplus-main-panel">
-                <div class="title-section">KARPLUS-STRONG</div>
-                
-                <div class="control-section">
-                    <div id="impulse-knob-container" class="knob-container" style="left: 23px;"></div>
-                    <div class="control-label" style="top: 150px; left: 23px; width: 105px;">IMPULSE</div>
-                    
-                    <div id="filter-knob-container" class="knob-container" style="left: 188px;"></div>
-                    <div class="control-label" style="top: 150px; left: 188px; width: 105px;">FILTER</div>
-                    
-                    <div id="feedback-knob-container" class="knob-container" style="left: 353px;"></div>
-                    <div class="control-label" style="top: 150px; left: 353px; width: 105px;">FEEDBACK</div>
-                    
-                    <div id="amplitude-display" class="amplitude-display">
-                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="510" height="210"></canvas>
-                    </div>
-                </div>
-                
-                <div class="brand-footer">
-                    <img src="${dynamicCastBrandingSVG}" alt="Dynamic Cast" style="width: 100%; height: 100%;" />
-                </div>
-            </div>
-        `;
-    }
+    static styles = css`
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+            box-sizing: border-box;
+        }
 
-    generateCSS() {
-        return `
-            <style>
-            * {
-                user-select: none;
-                -webkit-user-select: none;
-                box-sizing: border-box;
-            }
+        :host {
+            width: 100%;
+            height: 100%;
+            font-family: 'system-ui', sans-serif !important;
+            font-size: 16px !important;
+            color-scheme: light dark;
+        }
 
-            .karplus-main-panel {
-                width: 570px;
-                height: 570px;
-                background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
-                border-radius: 12px;
-                box-shadow: 0 12px 48px rgba(0,0,0,0.3);
-                position: relative;
-                overflow: visible;
-            }
+        .main-panel {
+            --gradient: linear-gradient(
+                145deg,
+                light-dark(#dfecee, #2a2a2a),
+                light-dark(#84cce9, #1a1a1a)
+            );
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            width: 100%;
+            height: 100%;
+            padding: 0.75rem;
+            background: var(--gradient);
+            border-radius: 12px;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
 
-            .control-section {
-                position: absolute;
-                top: 75px;
-                left: 45px;
-                right: 45px;
-            }
+        .control-section {
+            width: 100%;
+            display: flex;
+            justify-content: space-evenly;
+        }
 
-            .knob-container {
-                position: absolute;
-                top: 30px;
-                width: 105px;
-                height: 105px;
-            }
+        .title-section {
+            margin: 0;
+            color: light-dark(#000, #fff);
+            font-size: 1.5rem;
+            text-align: center;
+        }
 
-            .volume-button-knob {
-                position: relative;
-                width: 105px;
-                height: 105px;
-                cursor: pointer;
-            }
+        .control-label {
+            color: light-dark(#4b4747,#cccccc);
+            text-align: center;
+            font-size: 0.75rem;
+        }
 
-            .volume-button-knob svg {
-                display: block;
-                width: 100%;
-                height: 100%;
-            }
+        .footer {
+            text-align: center;
+        }
 
-            .circle {
-                fill: #1a1a1a;
-                stroke: #080516;
-                stroke-width: 15px;
-            }
+        /* write code above this line */
 
-            .slider-wrap {
-                filter: url(#inset-shadow-impulse);
-            }
+        .button-knob {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
 
-            .slider {
-                --deg: 0deg;
-                --h: 270;
-                --s: 60%;
-                transform-origin: 50% 50%;
-                transform: rotate(var(--deg));
-                fill: rgba(255, 255, 255, 0.5);
-                cursor: grab;
-                transition: all 0.1s ease-in-out;
-                fill: hsl(var(--h), var(--s), 55%);
-            }
+        .button-knob svg {
+            display: block;
+            width: 105px;
+        }
 
-            .volume-button-knob.without-animate .slider {
-                transition: unset;
-                cursor: grabbing;
-            }
+        .circle {
+            fill: #1a1a1a;
+            stroke: #080516;
+            stroke-width: 15px;
+        }
 
-            .gradate line {
-                --deg: 0deg;
-                --h: 135;
-                --s: 10%;
-                --a: 0.2;
-                stroke-linecap: round;
-                stroke-width: 15px;
-                stroke: hsla(var(--h), var(--s), 55%, var(--a));
-                transform: rotate(var(--deg));
-                transform-origin: 50% 50%;
-            }
+        .slider-wrap {
+            filter: url(#inset-shadow-impulse);
+        }
 
-            .gradate line:hover,
-            .gradate line.active {
-                --a: 1;
-                --s: 60%;
-                filter: url(#shadow-impulse);
-            }
+        .slider {
+            --deg: 0deg;
+            --h: 270;
+            --s: 60%;
+            transform-origin: 50% 50%;
+            transform: rotate(var(--deg));
+            fill: rgba(255, 255, 255, 0.5);
+            cursor: grab;
+            transition: all 0.1s ease-in-out;
+            fill: hsl(var(--h), var(--s), 55%);
+        }
 
-            .title-section {
-                position: absolute;
-                top: 23px;
-                left: 50%;
-                transform: translateX(-50%);
-                color: #ffffff;
-                font-family: 'Arial', sans-serif;
-                font-size: 21px;
-                font-weight: bold;
-                text-align: center;
-            }
+        .button-knob.without-animate .slider {
+            transition: unset;
+            cursor: grabbing;
+        }
 
-            .control-label {
-                position: absolute;
-                top: 150px;
-                color: #cccccc;
-                font-family: 'Arial', sans-serif;
-                font-size: 17px;
-                text-align: center;
-                width: 105px;
-            }
+        .gradate line {
+            --deg: 0deg;
+            --h: 135;
+            --s: 10%;
+            --a: 0.2;
+            stroke-linecap: round;
+            stroke-width: 15px;
+            stroke: hsl(var(--h), var(--s), 55%, var(--a));
+            transform: rotate(var(--deg));
+            transform-origin: 50% 50%;
+        }
 
-            .brand-footer {
-                position: absolute;
-                bottom: 3px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 150px;
-                height: 30px;
-                opacity: 0.6;
-            }
+        .gradate line:hover,
+        .gradate line.active {
+            --a: 1;
+            --s: 60%;
+            filter: url(#shadow-impulse);
+        }
 
-            .amplitude-display {
-                position: absolute;
-                top: 225px;
-                left: 30px;
-                right: 30px;
-                width: calc(100% - 60px);
-                height: 210px;
-                overflow: visible;
-            }
+        .amplitude-display {
+            height: 210px;
+            overflow: visible;
+            text-align: center;
+        }
 
+        .amplitude-canvas {
+            border-radius: 9px;
+            image-rendering: pixelated;
+        }
+
+        @supports (image-rendering: crisp-edges) {
             .amplitude-canvas {
-                width: 100%;
-                height: 100%;
-                display: block;
-                border-radius: 9px;
-                image-rendering: pixelated;
-                image-rendering: -moz-crisp-edges;
                 image-rendering: crisp-edges;
             }
-            </style>
-        `;
-    }
+        }
 
-    setupKnobs() {
+        .input-range {
+            clip: rect(0 0 0 0);
+            clip-path: inset(50%);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            white-space: nowrap;
+            width: 1px;
+        }
+    `;
+
+    firstUpdated() {
         const knobConfigs = [
             {
                 id: 'impulse-control',
@@ -230,22 +187,24 @@ class KarplusStrongInterface extends HTMLElement {
                 this.createKnob(config);
             }
         });
+
+        this.setupAmplitudeDisplay();
     }
 
     createKnob(config) {
-        const container = this.shadowDOM.getElementById(config.containerId);
+        const container = this.renderRoot.getElementById(config.containerId);
         if (!container) return;
 
         const paramBinding = config.parameterBinding;
-        
-        const knobController = new KnobController({
+
+        const knobController = new KnobComponent({
             id: config.id,
             minValue: paramBinding.minValue,
             maxValue: paramBinding.maxValue,
             defaultValue: paramBinding.defaultValue,
             startGesture: paramBinding.startGesture,
-            updateValue: this.enableRealTimeControl ? 
-                paramBinding.updateValue : 
+            updateValue: this.enableRealTimeControl ?
+                paramBinding.updateValue :
                 this.createStatefulUpdater(paramBinding.updateValue, (value) => knobController.updateDisplay(value)),
             endGesture: paramBinding.endGesture,
             enableRealTimeControl: this.enableRealTimeControl
@@ -264,50 +223,59 @@ class KarplusStrongInterface extends HTMLElement {
         }
     }
 
-    createStatefulUpdater(originalUpdater, displayUpdater) {
-        return (newValue) => {
-            originalUpdater?.(newValue);
-            displayUpdater?.(newValue);
-        };
-    }
-
     setupAmplitudeDisplay() {
         if (!this.parameterBindings.amplitude) return;
 
-        const amplitudeCanvas = this.shadowDOM.getElementById("amplitude-canvas");
+        const amplitudeCanvas = this.renderRoot.getElementById("amplitude-canvas");
         if (!amplitudeCanvas) return;
 
         this.amplitudeDisplay = new AmplitudeDisplay({
             canvas: amplitudeCanvas,
-            width: 420,
-            height: 210
+            width: this.CANVAS_WIDTH,
+            height: this.CANVAS_HEIGHT
         });
 
         // Connect to amplitude data source
         this.amplitudeDisplay.connect(this.parameterBindings.amplitude);
     }
 
-    setupCleanup() {
-        this.cleanupCallback = () => {
-            this.activeSubscriptions.forEach((cleanup) => cleanup?.());
-            this.activeSubscriptions.length = 0;
-            
-            this.knobs.forEach((knob) => knob.destroy());
-            this.knobs.clear();
-            
-            // Clean up amplitude display
-            if (this.amplitudeDisplay) {
-                this.amplitudeDisplay.disconnect();
-                this.amplitudeDisplay = null;
-            }
-        };
-    }
-
-    connectedCallback() {
-        this.initializationCallback?.();
-    }
-
     disconnectedCallback() {
-        this.cleanupCallback?.();
+        this.activeSubscriptions.forEach((cleanup) => cleanup?.());
+        this.activeSubscriptions = [];
+
+        this.knobs.forEach((knob) => knob.destroy());
+        this.knobs.clear();
+
+        // Clean up amplitude display
+        this.amplitudeDisplay?.disconnect();
+        this.amplitudeDisplay = null;
+    }
+
+    render() {
+        return html`
+                <article class='main-panel'>
+                    <h1 class='title-section'>Karplus-Strong</h1>
+
+                    <section class="control-section">
+                        <!-- Impulse Knob -->
+                        <div id="impulse-knob-container" class="knob-container"></div>
+
+                        <!-- Filter Knob -->
+                        <div id="filter-knob-container" class="knob-container"></div>
+
+                        <!-- Feedback Knob -->          
+                        <div id="feedback-knob-container" class="knob-container"></div>
+                    </section>
+                    <section class="amplitude-display">
+                        <canvas id="amplitude-canvas" class="amplitude-canvas" width="${this.CANVAS_WIDTH}" height="${this.CANVAS_HEIGHT}"></canvas>
+                    </section>
+
+                    <footer class="footer">
+                        <img height='30px' src='ui/public/dynamic_cast_logo.png' alt="dynamic cast logo" />
+                    </footer>
+                </article>
+            `;
     }
 }
+
+customElements.define('karplus-strong-interface', KarplusStrongInterface);
