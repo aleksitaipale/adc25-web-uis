@@ -18,7 +18,29 @@ Node.js - JavaScript runtime
 This will be a self-contained workshop aiming to be accessible to all levels of learning - all elements used in the practical part of the workshop will be thoroughly explained in the introduction.
 
 ## How To Run
-to install dependencies and watch changes:
+
+### GUI/ Frontend
+
+To install dependencies and watch changes:
 - run `npm i` in `karplus_strong/ui` in the terminal to install dependencies;
 - run `npm run watch` to watch changes;
 - run `npm run build` to build the frontend.
+
+### Cmajor in VSCode
+
+To run the Cmajor Patch with VSCode extension, simply download the CMajor extension and run using the command palette:
+
+- `CTRL/ CMD + Shift + P`
+- type `Cmajor` and select: `Run Patch`
+
+### Cmajor as a Command Line Tool
+
+- Visit: https://github.com/cmajor-lang/cmajor/releases
+- Install the Latest release of Cmajor
+- run `cmaj play /path-to-your-repo/karplus_strong/main.cmajorpatch`
+
+### Load in your DAW with the Cmajor VST/AU Plugin
+
+In the [binary releases](https://github.com/cmajor-lang/cmajor/releases), you’ll find an installer for the Cmajor VST/AU plugin, which can be loaded into most DAWs like any other plugin.
+
+When you create an instance of this plugin in a DAW, you can drag-and-drop a .cmajorpatch file onto the plugin’s GUI to make it load that patch.
