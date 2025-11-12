@@ -8,7 +8,7 @@ export function createKarplusView(parameterBindings, configuration = {}) {
 
 class KarplusStrongInterface extends LitElement {
     CANVAS_WIDTH = 210;
-    CANVAS_HEIGHT = 105;
+    CANVAS_HEIGHT = 70;
 
     constructor(parameterBindings = {}, { enableRealTimeControl = true } = {}) {
         super();
@@ -21,62 +21,93 @@ class KarplusStrongInterface extends LitElement {
     }
 
     static styles = css`
-        * {
-            user-select: none;
-            -webkit-user-select: none;
-            box-sizing: border-box;
+
+        @font-face {
+            font-family: "CHAOS16";
+            src: url("ui/public/CHAOS16.otf") format("opentype"),
+        }
+
+        @font-face {
+            font-family: "Work Sans";
+            src: url("ui/public/WorkSans-VariableFont_wght.ttf");
+        }
+        .control-section {
+            width: 100%;
+            display: flex;
+            justify-content: space-evenly;
+            font-weight: 500;
+            font-family: "Work Sans";
+            color: #851E22;
+        }
+
+        .control-label {
+            color: #851E22;
+            text-align: center;
+         
+        }
+
+
+        .title-section {
+            margin: 0;
+            color: black;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+
+        .title-section h1{
+            font-family: "CHAOS16";
+            text-align: center;
+            color: #851E22;
+            font-size: 4rem;
+            margin-bottom: -1rem;
+        }
+
+        .title-section span {
+            font-family: "Work Sans";
+            display: block;
+            font-weight: 500;
+            font-size: 0.75rem;
+            color: #851E22;
+        }
+        .footer {
+            text-align: center;
+        }
+
+
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            text-transform: uppercase;
         }
 
         :host {
             width: 100%;
             height: 100%;
-            font-family: 'system-ui', sans-serif !important;
-            font-size: 16px !important;
             color-scheme: light dark;
+
+            /* font-family: "system-ui"; */
+            font-size: 16px !important;
         }
 
         .main-panel {
-            --gradient: linear-gradient(
-                145deg,
-                light-dark(#dfecee, #2a2a2a),
-                light-dark(#84cce9, #1a1a1a)
-            );
-            display: flex;
-            flex-direction: column;
-            justify-content: space-evenly;
-            width: 100%;
-            height: 100%;
-            padding: 0.75rem;
-            background: var(--gradient);
-            border-radius: 12px;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.3);
-            text-transform: uppercase;
+            width: 100%; height: 100%;
+        }
+        * {
+            box-sizing: border-box;
         }
 
-        .control-section {
-            width: 100%;
-            display: flex;
-            justify-content: space-evenly;
-        }
+        .main-panel {
+            
+      background: #F2994A;  /* fallback for old browsers */
+      background: -webkit-linear-gradient(to right, #F2C94C, #F2994A);  /* Chrome 10-25, Safari 5.1-6 */
+      background: linear-gradient(to right, #F2C94C, #F2994A); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
 
-        .title-section {
-            margin: 0;
-            color: light-dark(#000, #fff);
-            font-size: 1.5rem;
-            text-align: center;
-        }
-
-        .control-label {
-            color: light-dark(#4b4747,#cccccc);
-            text-align: center;
-            font-size: 0.75rem;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 2.8rem;
-        }
-
+}
         /* write code above this line */
 
         .button-knob {
@@ -91,14 +122,15 @@ class KarplusStrongInterface extends LitElement {
         }
 
         .circle {
-            fill: #1a1a1a;
-            stroke: #080516;
+            fill: #851E22;
+            stroke: #851E22;
             stroke-width: 15px;
         }
 
         .slider-wrap {
             filter: url(#inset-shadow-impulse);
         }
+    
 
         .slider {
             --deg: 0deg;
@@ -109,7 +141,7 @@ class KarplusStrongInterface extends LitElement {
             fill: rgba(255, 255, 255, 0.5);
             cursor: grab;
             transition: all 0.1s ease-in-out;
-            fill: hsl(var(--h), var(--s), 55%);
+            /* fill: hsl(var(--h), var(--s), 55%); */
         }
 
         .button-knob.without-animate .slider {
@@ -124,7 +156,7 @@ class KarplusStrongInterface extends LitElement {
             --a: 0.2;
             stroke-linecap: round;
             stroke-width: 15px;
-            stroke: hsl(var(--h), var(--s), 55%, var(--a));
+            stroke: #af282f45;
             transform: rotate(var(--deg));
             transform-origin: 50% 50%;
         }
@@ -133,6 +165,7 @@ class KarplusStrongInterface extends LitElement {
         .gradate line.active {
             --a: 1;
             --s: 60%;
+            stroke: #851E22;
             filter: url(#shadow-impulse);
         }
 
@@ -140,11 +173,19 @@ class KarplusStrongInterface extends LitElement {
             height: 210px;
             overflow: visible;
             text-align: center;
+            margin-top: 2rem;
+
+            
+    
         }
 
         .amplitude-canvas {
-            border-radius: 9px;
+            
             image-rendering: pixelated;
+border-radius: 9px;
+background: #e19645;
+box-shadow:  7px 7px 14px #d68f42,
+             -7px -7px 14px #ec9e48;
         }
 
         @supports (image-rendering: crisp-edges) {
@@ -255,30 +296,31 @@ class KarplusStrongInterface extends LitElement {
     render() {
         return html`
                 <article class='main-panel'>
-                    <h1 class='title-section'>Karplus-Strong</h1>
-
-                    <section class="control-section">
-                        <!-- Impulse Knob -->
-                        <div id="impulse-knob-container" class="knob-container"></div>
-
-                        <!-- Filter Knob -->
-                        <div id="filter-knob-container" class="knob-container"></div>
-
-                        <!-- Feedback Knob -->          
-                        <div id="feedback-knob-container" class="knob-container"></div>
+                    
+                    <div class="title-section">
+                    <h1>KARPPI</h1><span>A KARPLUS-STRONG SYNTH</span>
+                    </div>
+                    
+                    <section class='control-section'>
+                        <div class='knob-container' id='impulse-knob-container'></div>
+                        <div class='knob-container' id='filter-knob-container'></div>
+                        <div class='knob-container' id='feedback-knob-container'></div>
                     </section>
+
                     <section class="amplitude-display">
                         <canvas id="amplitude-canvas" class="amplitude-canvas" width="${this.CANVAS_WIDTH}" height="${this.CANVAS_HEIGHT}"></canvas>
                     </section>
 
-                    <footer class="footer">
+                    <footer class='footer'>
                         <picture>
-                            <source srcset="ui/public/dynamic_cast_logo_light.png" media="(prefers-color-scheme: light)" />
-                            <source srcset="ui/public/dynamic_cast_logo_dark.png" media="(prefers-color-scheme: dark)" />
-                            <img height="70" src="ui/public/dynamic_cast_logo_dark.png" alt="dynamic cast logo" />
+                            <source srcset="ui/public/dynamic_cast_logo_red.png" media="(prefers-color-scheme: light)"/>
+                            <source srcset="ui/public/dynamic_cast_logo_dark.png" media="(prefers-color-scheme: dark)"/>
+                            <img height="70" src="ui/public/dynamic_cast_logo_dark.png" alt="dynamic cast logo"/>
                         </picture>
                     </footer>
-                </article>
+                    </article>
+
+                    
             `;
     }
 }

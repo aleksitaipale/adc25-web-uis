@@ -95,10 +95,10 @@ export class AmplitudeDisplay {
         if (!this.ctx) return;
 
         const { width, height } = this.config;
-        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+        this.ctx.fillStyle = '#e19645';
         this.ctx.fillRect(0, 0, width, height);
 
-        this.ctx.strokeStyle = '#fefffeff';
+        this.ctx.strokeStyle = '#851E22';
         this.ctx.lineWidth = 1.5;
         this.ctx.lineCap = 'round';
         this.ctx.lineJoin = 'round';
@@ -123,7 +123,7 @@ export class AmplitudeDisplay {
         const currentY = Math.floor(height - 10 - (normalizedCurrentY * (height - 30)));
         const currentX = Math.floor(width - 2);
 
-        this.ctx.fillStyle = '#fefffeff';
+        this.ctx.fillStyle = '#851E22';
         this.ctx.beginPath();
         this.ctx.arc(currentX, currentY, 2, 0, Math.PI * 2);
         this.ctx.fill();
